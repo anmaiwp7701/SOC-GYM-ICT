@@ -19,7 +19,7 @@ def test_pages_require_login(client, path):
 
 def test_health(client, monkeypatch):
     monkeypatch.setattr(supabase, 'call', lambda *a, **k: '0.2.0')
-    assert client.get('/healthz').json['version'] == '0.2.0'
+    assert client.get('/healthz').json['version'] == '0.2.1'
     assert client.get('/readyz').status_code == 200
 
 
@@ -71,3 +71,22 @@ def test_production_requires_secret(monkeypatch):
     monkeypatch.setenv('FLASK_SECRET_KEY', '')
     with pytest.raises(RuntimeError):
         create_app()
+
+
+@pytest.mark.parametrize('mode,reason', [('missing_session','missing_session_token'), ('missing_form','missing_form_token'), ('mismatch','token_mismatch')])
+def test_csrf_diagnostics(client, monkeypatch, caplog, mode, reason):
+    def unexpected(*args, **kwargs):
+        pytest.fail('Invalid CSRF must not reach Supabase')
+    monkeypatch.setattr(supabase, 'call', unexpected)
+    data = {'email':'test@example.com','password':'not-a-real-password'}
+    if mode != 'missing_session':
+        client.get('/login')
+    if mode != 'missing_form':
+        data['csrf_token'] = 'invalid-test-token'
+    response = client.post('/login', data=data)
+    assert response.status_code == 400
+    assert reason in caplog.text
+    assert 'not-a-real-password' not in caplog.text
+    assert 'invalid-test-token' not in caplog.text
+    with client.session_transaction() as session:
+        assert session.get('csrf')

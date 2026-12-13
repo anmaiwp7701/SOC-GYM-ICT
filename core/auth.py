@@ -25,8 +25,19 @@ def csrf_token():
 def check_csrf():
     expected = session.get('csrf', '')
     supplied = request.form.get('csrf_token', '')
-    if not expected or not hmac.compare_digest(expected.encode(), supplied.encode()):
-        abort(400)
+    # Chỉ ghi loại lỗi, tuyệt đối không ghi token hoặc mật khẩu.
+    if not expected:
+        reason = 'missing_session_token'
+    elif not supplied:
+        reason = 'missing_form_token'
+    elif not hmac.compare_digest(expected.encode(), supplied.encode()):
+        reason = 'token_mismatch'
+    else:
+        return True
+    current_app.logger.warning('CSRF_FAIL: %s endpoint=%s cookie_present=%s',
+                               reason, request.endpoint,
+                               current_app.config['SESSION_COOKIE_NAME'] in request.cookies)
+    return False
 
 
 def token_from_session():
@@ -44,11 +55,15 @@ def login():
         abort(503)
     if request.method == 'GET':
         return render_template('login.html')
-    check_csrf()
+    if not check_csrf():
+        # Hiển thị form mới để người dùng có thể thử lại an toàn.
+        session.pop('csrf', None)
+        return render_template('login.html', error='Phiên biểu mẫu không hợp lệ. Vui lòng nhập lại thông tin đăng nhập.'), 400
     email = request.form.get('email','').strip()
     password = request.form.get('password','')
     if not email or len(email)>254 or not password or len(password)>1024:
-        abort(400)
+        current_app.logger.warning('LOGIN_FAIL: invalid_input')
+        return render_template('login.html', error='Email hoặc mật khẩu không hợp lệ về định dạng.'), 400
     try:
         data = supabase.call('POST','/auth/v1/token?grant_type=password', json={'email':email,'password':password})
         token = data['access_token']
@@ -64,6 +79,7 @@ def login():
     except (KeyError, TypeError, ValueError):
         abort(503)
     except supabase.SupabaseError as exc:
+        current_app.logger.warning('LOGIN_FAIL: upstream_status=%s', exc.status)
         if exc.status in (400,401,403,422):
             return render_template('login.html', error='Thông tin đăng nhập không hợp lệ hoặc chưa được cấp workspace.'), 401
         if exc.status == 429:
@@ -78,7 +94,8 @@ def login():
 
 @bp.post('/logout')
 def logout():
-    check_csrf()
+    if not check_csrf():
+        abort(400)
     token = token_from_session()
     session.clear()
     if token:

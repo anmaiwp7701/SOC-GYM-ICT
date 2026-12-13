@@ -15,7 +15,7 @@ def stats():
 @bp.get('/healthz')
 def health():
     # Liveness chỉ xác nhận Flask phản hồi, không xác nhận database.
-    return jsonify(status='ok', version='0.2.0')
+    return jsonify(status='ok', version='0.2.1')
 
 @bp.get('/readyz')
 def readiness():
@@ -26,4 +26,4 @@ def readiness():
             raise supabase.SupabaseError(503)
     except supabase.SupabaseError:
         return jsonify(status='not_ready', message='Kiểm tra cấu hình Supabase và migration 003.'), 503
-    return jsonify(status='ready', version='0.2.0', scope='auth_and_data_api')
+    return jsonify(status='ready', version='0.2.1', scope='auth_and_data_api')
