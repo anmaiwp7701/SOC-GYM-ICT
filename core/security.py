@@ -1,14 +1,19 @@
 from flask import abort, request, current_app
+from core.auth import require_identity
+from repositories import supabase
 
 
 def install_security(app):
-    # Phase 01 chưa có xác thực: không cho phép thao tác ghi hoặc upload.
+    # Chỉ login/logout được phép POST; mọi trang nghiệp vụ cần danh tính.
     @app.before_request
     def guard():
-        if request.method not in ('GET', 'HEAD', 'OPTIONS'):
+        if request.method not in ('GET', 'HEAD', 'OPTIONS') and request.endpoint not in ('auth.login','auth.logout'):
             abort(405)
-        if current_app.config['APP_ENV'] == 'production' and request.path not in ('/healthz', '/readyz'):
+        if request.endpoint in ('core.health','core.readiness','static','auth.login','auth.logout'):
+            return None
+        if not supabase.configured():
             abort(503)
+        return require_identity()
 
     @app.after_request
     def headers(response):
