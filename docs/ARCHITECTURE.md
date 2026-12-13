@@ -1,0 +1,2 @@
+# Architecture baseline
+Modular Monolith, Supabase-first, Python/Flask + HTML/Jinja + Bootstrap/Vanilla JS. Blueprint riêng cho từng module. Phase 01 không kết nối dịch vụ ngoài trừ CSS CDN. Phase 02: Supabase Auth, SQL migrations, RBAC/RLS, repository và kiểm thử isolation. Phase 03: Challenge Engine versioning và trusted scoring. Sau đó triển khai Log Triage, DSL, Network, Mentor, Incident, Stats và security gates. Không mở đăng ký, upload hoặc AI trước khi kiểm thử.
