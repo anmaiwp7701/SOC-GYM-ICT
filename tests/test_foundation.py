@@ -19,7 +19,7 @@ def test_pages_require_login(client, path):
 
 def test_health(client, monkeypatch):
     monkeypatch.setattr(supabase, 'call', lambda *a, **k: '0.2.0')
-    assert client.get('/healthz').json['version'] == '0.2.1'
+    assert client.get('/healthz').json['version'] == '0.2.2'
     assert client.get('/readyz').status_code == 200
 
 
@@ -90,3 +90,16 @@ def test_csrf_diagnostics(client, monkeypatch, caplog, mode, reason):
     assert 'invalid-test-token' not in caplog.text
     with client.session_transaction() as session:
         assert session.get('csrf')
+
+
+@pytest.mark.parametrize('path,status', [('/favicon.ico',204),('/not-a-route',404),('/',302)])
+def test_background_request_preserves_login_csrf(client, monkeypatch, path, status):
+    monkeypatch.setattr(supabase, 'call', lambda *a, **k: {'access_token':'test-jwt','expires_in':3600})
+    monkeypatch.setattr(supabase, 'identity', lambda token: {'id':'id','name':'Test','memberships':[{'role':'analyst','organizations':{'name':'Demo'}}],'platform_admin':False})
+    client.get('/login')
+    with client.session_transaction() as s:
+        csrf = s['csrf']
+    assert client.get(path).status_code == status
+    with client.session_transaction() as s:
+        assert s['csrf'] == csrf
+    assert client.post('/login',data={'email':'test@example.com','password':'test','csrf_token':csrf}).status_code == 303

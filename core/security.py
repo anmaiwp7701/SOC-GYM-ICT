@@ -9,7 +9,10 @@ def install_security(app):
     def guard():
         if request.method not in ('GET', 'HEAD', 'OPTIONS') and request.endpoint not in ('auth.login','auth.logout'):
             abort(405)
-        if request.endpoint in ('core.health','core.readiness','static','auth.login','auth.logout'):
+        if request.endpoint in ('core.health','core.readiness','core.favicon','static','auth.login','auth.logout'):
+            return None
+        # Route không tồn tại không được thay đổi phiên đăng nhập.
+        if request.endpoint is None:
             return None
         if not supabase.configured():
             abort(503)

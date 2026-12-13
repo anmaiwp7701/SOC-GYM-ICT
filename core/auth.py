@@ -109,7 +109,9 @@ def logout():
 def require_identity():
     token = token_from_session()
     if not token:
-        session.clear()
+        # Giữ CSRF của form đang mở khi request khác chưa xác thực.
+        session.pop('credential', None)
+        session.pop('expires', None)
         return redirect(url_for('auth.login'))
     try:
         g.identity = supabase.identity(token)

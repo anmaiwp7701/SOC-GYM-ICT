@@ -1,0 +1,2 @@
+# 0.2.2
+Fix: unauthenticated background GET requests could clear the session holding the login CSRF token. Unknown routes no longer pass through identity guard; favicon returns 204; unauthenticated redirects remove only authentication fields. No database migration. Regression tests cover favicon, missing route and protected GET before login. Live root cause still requires Render logs to confirm. CSRF validation remains mandatory.
