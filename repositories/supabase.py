@@ -36,6 +36,7 @@ def identity(token):
     profiles = call('GET', '/rest/v1/profiles', token, params={'select':'id,display_name', 'id':f'eq.{uid}'})
     memberships = call('GET', '/rest/v1/memberships', token, params={'select':'organization_id,role,organizations(name,slug)', 'user_id':f'eq.{uid}'})
     admins = call('GET', '/rest/v1/platform_admins', token, params={'select':'user_id', 'user_id':f'eq.{uid}'})
+    memberships = [m for m in memberships if m.get('organizations', {}).get('slug') == 'soc-gym-ict']
     if not profiles or not memberships:
         raise SupabaseError(403)
     return {'id':uid, 'email':user.get('email',''), 'name':profiles[0]['display_name'],

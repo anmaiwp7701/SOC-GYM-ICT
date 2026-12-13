@@ -18,8 +18,8 @@ def test_pages_require_login(client, path):
 
 
 def test_health(client, monkeypatch):
-    monkeypatch.setattr(supabase, 'call', lambda *a, **k: '0.2.0')
-    assert client.get('/healthz').json['version'] == '0.2.2'
+    monkeypatch.setattr(supabase, 'call', lambda *a, **k: '0.3.0')
+    assert client.get('/healthz').json['version'] == '0.3.0'
     assert client.get('/readyz').status_code == 200
 
 

@@ -4,10 +4,10 @@ from repositories import supabase
 
 
 def install_security(app):
-    # Chỉ login/logout được phép POST; mọi trang nghiệp vụ cần danh tính.
+    # Chỉ endpoint POST được liệt kê mới được phép; mọi trang nghiệp vụ cần danh tính.
     @app.before_request
     def guard():
-        if request.method not in ('GET', 'HEAD', 'OPTIONS') and request.endpoint not in ('auth.login','auth.logout'):
+        if request.method not in ('GET', 'HEAD', 'OPTIONS') and request.endpoint not in ('auth.login','auth.logout','training.start','training.hint','training.submit','admin.create','admin.update'):
             abort(405)
         if request.endpoint in ('core.health','core.readiness','core.favicon','static','auth.login','auth.logout'):
             return None

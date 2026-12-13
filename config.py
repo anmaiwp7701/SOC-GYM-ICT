@@ -20,7 +20,10 @@ def get_config():
         raise RuntimeError("SUPABASE_URL không hợp lệ.")
     if key and not key.startswith("sb_publishable_"):
         raise RuntimeError("Chỉ chấp nhận Supabase publishable key.")
-    return dict(SUPABASE_URL=url, SUPABASE_PUBLISHABLE_KEY=key, APP_ENV=env, SECRET_KEY=secret or secrets.token_hex(32),
+    admin_key = os.getenv("SUPABASE_SECRET_KEY", "").strip()
+    if admin_key and not admin_key.startswith("sb_secret_"):
+        raise RuntimeError("SUPABASE_SECRET_KEY không hợp lệ.")
+    return dict(SUPABASE_SECRET_KEY=admin_key, SUPABASE_URL=url, SUPABASE_PUBLISHABLE_KEY=key, APP_ENV=env, SECRET_KEY=secret or secrets.token_hex(32),
                 DEBUG=False, SESSION_COOKIE_HTTPONLY=True,
                 SESSION_COOKIE_SAMESITE='Lax', SESSION_COOKIE_SECURE=env == 'production',
                 MAX_CONTENT_LENGTH=20*1024*1024, PCAP_UPLOAD_ENABLED=False,

@@ -21,3 +21,6 @@
 
 ## Hotfix 0.2.2
 Không cần migration mới; RPC readiness vẫn trả schema version 0.2.0. Login CSRF lỗi trả form mới (HTTP 400), ghi CSRF_FAIL theo nguyên nhân; LOGIN_FAIL ghi loại lỗi hoặc mã HTTP upstream. Không ghi token, cookie hay mật khẩu.
+
+## v0.3.0
+Xem [hướng dẫn triển khai](docs/RELEASE-0.3.0.md).

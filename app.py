@@ -3,6 +3,8 @@ from config import get_config
 from core.catalog import MODULES
 from core.security import install_security
 from core.auth import bp as auth_bp, csrf_token
+from core.training import bp as training_bp
+from core.admin import bp as admin_bp
 from core.routes import bp as core_bp
 from modules.log_triage.routes import bp as log_bp
 from modules.rule_gym.routes import bp as rule_bp
@@ -18,7 +20,7 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
     install_security(app)
-    for bp in (auth_bp, core_bp, log_bp, rule_bp, network_bp, incident_bp, mentor_bp):
+    for bp in (auth_bp, core_bp, log_bp, rule_bp, network_bp, incident_bp, mentor_bp, training_bp, admin_bp):
         app.register_blueprint(bp)
     app.jinja_env.globals['navigation'] = MODULES
     app.jinja_env.globals['csrf_token'] = csrf_token
